@@ -11,6 +11,7 @@ from .parser import Page, Reading, SiteChanged, parse_readings
 BASE_URL = "https://www.web-suidou.city.yokohama.lg.jp"
 _LOGIN_PAGE = "/WaterReception/index.xhtml"
 _LOGIN_ACTION = "/WaterRate/inquiry/mypage.xhtml"
+_CONFIRM_BUTTON = "確認"
 _HEADERS = {"User-Agent": "HomeAssistant ha-yokohama-suidou", "Accept-Language": "ja"}
 _TIMEOUT = ClientTimeout(total=30)
 
@@ -37,9 +38,7 @@ class SuidouClient:
     async def async_sign_in(self) -> Page:
         """Sign in once and return the member page."""
         self._session.cookie_jar.clear()
-        # Starts the site's session. During maintenance this shows a notice instead, and the
-        # password is then not sent at all.
-        await self._async_page("GET", _LOGIN_PAGE)
+        await self._async_open_login_form()
         page = await self._async_page(
             "POST", _LOGIN_ACTION, {"loginId": self._login_id, "password": self._password}
         )
@@ -48,6 +47,23 @@ class SuidouClient:
         if not page.customer_numbers or not page.rate_links:
             raise SiteChanged("The member page did not look as expected")
         return page
+
+    async def _async_open_login_form(self) -> None:
+        """Start the site's session, and make sure it is ready for a login.
+
+        Hours before planned maintenance the site already puts a notice in front of the login
+        form, with a 確認 button to carry on. The password is only sent once the form appears.
+        """
+        page = await self._async_page("GET", _LOGIN_PAGE, allow_notice=True)
+        if page.is_temporary_notice:
+            link = next((link for link in page.links if link.text == _CONFIRM_BUTTON), None)
+            if link is None or link.form is None or not link.params:
+                raise SiteUnavailable("maintenance")
+            page = await self._async_page(
+                "POST", link.form.action or _LOGIN_PAGE, {**link.form.fields, **link.params}
+            )
+        if not page.has_login_form:
+            raise SiteChanged("The login form was not shown")
 
     async def async_readings(self, customer_number: str) -> list[Reading]:
         """Return every reading the site lists for one customer number, oldest first."""
@@ -67,7 +83,14 @@ class SuidouClient:
             raise SiteChanged("The rate page was not for the expected customer number")
         return parse_readings(rate_page)
 
-    async def _async_page(self, method: str, path: str, data: dict[str, str] | None = None) -> Page:
+    async def _async_page(
+        self,
+        method: str,
+        path: str,
+        data: dict[str, str] | None = None,
+        *,
+        allow_notice: bool = False,
+    ) -> Page:
         url = urljoin(self._base_url + _LOGIN_ACTION, path)
         if urlsplit(url)[:2] != urlsplit(self._base_url)[:2]:
             raise SiteChanged("A form pointed at another site")
@@ -85,6 +108,6 @@ class SuidouClient:
         if status >= 400:
             raise SiteChanged(f"HTTP {status}")
         page = Page(html)
-        if page.is_temporary_notice:
+        if page.is_temporary_notice and not allow_notice:
             raise SiteUnavailable("maintenance or error page")
         return page

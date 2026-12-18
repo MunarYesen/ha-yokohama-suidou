@@ -20,6 +20,13 @@ LOGIN_FORM = """<title>WEB受付TOP</title><form id="login" method="post">
 <input type="text" name="loginId"><input type="password" name="password"></form>"""
 MAINTENANCE = "<title>横浜市水道局　メンテナンスのお知らせ</title><p>ご利用できません</p>"
 
+NOTICE_PAGE = f"{BASE}/WaterReception/common/ysd03903.xhtml"
+ADVANCE_NOTICE = """<title>横浜市水道局　メンテナンスのお知らせ</title>
+<form id="j_idt12" method="post" action="/WaterReception/common/ysd03903.xhtml">
+<input type="hidden" name="j_idt13" value="init"><p><a href="#" onclick="mojarra.jsfcljs(
+document.getElementById('j_idt12'),{'j_idt15':'j_idt15'},'');return false">確認</a></p>
+<input type="hidden" name="javax.faces.ViewState" value="notice"></form>"""
+
 
 def member_page(numbers: list[str]) -> str:
     """Return the member page, with one 料金照会 button per customer number."""
@@ -55,6 +62,7 @@ class FakeSite:
         self.numbers = [NUMBER]
         self.rows = list(ROWS)
         self.maintenance = False
+        self.advance_notice = False
         self.status = 200
         self.sign_ins = 0
 
@@ -62,8 +70,15 @@ class FakeSite:
         if self.maintenance:
             return MAINTENANCE
         if method == "GET":
-            return LOGIN_FORM
+            return ADVANCE_NOTICE if self.advance_notice else LOGIN_FORM
         assert data is not None
+        if path == "/WaterReception/common/ysd03903.xhtml":
+            assert data == {
+                "j_idt13": "init",
+                "j_idt15": "j_idt15",
+                "javax.faces.ViewState": "notice",
+            }
+            return LOGIN_FORM
         if "loginId" in data:
             self.sign_ins += 1
             return member_page(self.numbers) if data["password"] == "correct" else LOGIN_FORM
