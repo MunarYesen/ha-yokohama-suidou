@@ -1,0 +1,71 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WEB会員サイトにログイン",
+        "description": "横浜市水道局 WEB会員サイトのログイン情報を入力してください。1日1回検針結果を確認するため、Home Assistant に保存されます。パスワードを9回連続で間違えるとロックされます。",
+        "data": {
+          "login_id": "ログインID",
+          "password": "パスワード"
+        }
+      },
+      "account": {
+        "title": "お客様番号を選択",
+        "data": {
+          "customer_number": "お客様番号"
+        }
+      },
+      "reauth_confirm": {
+        "title": "再ログイン",
+        "description": "保存されたログイン情報が拒否されたため、確認を停止しました。これまでの履歴は保持されます。",
+        "data": {
+          "login_id": "ログインID",
+          "password": "パスワード"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "ログインIDまたはパスワードが正しくありません",
+      "cannot_connect": "現在サイトを利用できません。メンテナンス中の可能性があります",
+      "site_changed": "サイトの表示内容が想定と異なります"
+    },
+    "abort": {
+      "already_configured": "このお客様番号は設定済みです",
+      "reauth_successful": "再ログインしました",
+      "wrong_account": "別のお客様番号のログイン情報です"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "latest_usage": {
+        "name": "最新の使用水量"
+      },
+      "latest_bill": {
+        "name": "最新の請求金額"
+      },
+      "daily_average": {
+        "name": "1日あたりの平均使用量"
+      },
+      "last_reading": {
+        "name": "前回検針日"
+      },
+      "last_checked": {
+        "name": "最終確認日時"
+      }
+    }
+  },
+  "exceptions": {
+    "login_rejected": {
+      "message": "ログインIDまたはパスワードが拒否されました"
+    },
+    "unavailable": {
+      "message": "サイトを読み取れませんでした: {reason}"
+    }
+  },
+  "issues": {
+    "site_changed": {
+      "title": "横浜市水道局のサイトが変更されました",
+      "description": "サイトの表示内容が想定と異なるため、新しい検針結果を取得できません。保存済みの履歴には影響ありません。\n\n理由: {reason}"
+    }
+  }
+}

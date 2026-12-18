@@ -1,0 +1,71 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to the WEB会員サイト",
+        "description": "Use your Yokohama Waterworks member site login. It is stored in Home Assistant so your readings can be checked once a day. The site locks a login after 9 wrong passwords in a row.",
+        "data": {
+          "login_id": "Login ID",
+          "password": "Password"
+        }
+      },
+      "account": {
+        "title": "Choose an account",
+        "data": {
+          "customer_number": "Customer number"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "The member site refused the stored login, so checks have stopped. Your history is kept.",
+        "data": {
+          "login_id": "Login ID",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "The login ID or password was not accepted",
+      "cannot_connect": "The member site is not available right now. It may be under maintenance",
+      "site_changed": "The member site did not look as expected"
+    },
+    "abort": {
+      "already_configured": "This account is already set up",
+      "reauth_successful": "Signed in again",
+      "wrong_account": "This login is for a different customer number"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "latest_usage": {
+        "name": "Latest usage"
+      },
+      "latest_bill": {
+        "name": "Latest bill"
+      },
+      "daily_average": {
+        "name": "Average use per day"
+      },
+      "last_reading": {
+        "name": "Last meter reading"
+      },
+      "last_checked": {
+        "name": "Last checked"
+      }
+    }
+  },
+  "exceptions": {
+    "login_rejected": {
+      "message": "The member site refused the login ID and password"
+    },
+    "unavailable": {
+      "message": "The member site could not be read: {reason}"
+    }
+  },
+  "issues": {
+    "site_changed": {
+      "title": "The Yokohama water site has changed",
+      "description": "The member site no longer looks the way this integration expects, so new readings cannot be collected. Your stored history is unaffected.\n\nReason: {reason}"
+    }
+  }
+}
