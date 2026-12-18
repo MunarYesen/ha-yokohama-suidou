@@ -72,6 +72,24 @@ async def test_password_is_not_sent_during_maintenance(visit) -> None:
     assert fake.sign_ins == 0
 
 
+async def test_confirms_an_advance_maintenance_notice(visit) -> None:
+    fake, client = visit
+    fake.advance_notice = True
+    assert len(await client().async_readings(NUMBER)) == 3
+    assert fake.sign_ins == 1
+
+
+async def test_password_is_not_sent_without_a_login_form(visit) -> None:
+    fake, client = visit
+    real = fake.answer
+    fake.answer = lambda method, path, data: (
+        "<p>new page</p>" if method == "GET" else real(method, path, data)
+    )
+    with pytest.raises(SiteChanged):
+        await client().async_readings(NUMBER)
+    assert fake.sign_ins == 0
+
+
 @pytest.mark.parametrize(
     ("status", "error"), [(503, SiteUnavailable), (429, SiteUnavailable), (404, SiteChanged)]
 )

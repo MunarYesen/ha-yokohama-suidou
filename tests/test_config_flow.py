@@ -14,7 +14,9 @@ async def begin(hass):
     return await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
 
 
-async def test_one_account(hass, site) -> None:
+@pytest.mark.parametrize("advance_notice", [False, True])
+async def test_one_account(hass, site, advance_notice: bool) -> None:
+    site.advance_notice = advance_notice
     form = await begin(hass)
     result = await hass.config_entries.flow.async_configure(form["flow_id"], LOGIN)
     await hass.async_block_till_done()

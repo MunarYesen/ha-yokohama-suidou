@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from custom_components.yokohama_suidou.const import DOMAIN
 
-from .site import LOGIN, LOGIN_PAGE, MEMBER_PAGE, NUMBER, FakeSite
+from .site import LOGIN, LOGIN_PAGE, MEMBER_PAGE, NOTICE_PAGE, NUMBER, FakeSite
 
 # The recorder test fixture inspects annotations in these modules that use names Home Assistant
 # only imports for type checking. Python 3.14 then fails to resolve them.
@@ -29,6 +29,7 @@ def site(aioclient_mock) -> FakeSite:
     fake = FakeSite()
     aioclient_mock.get(LOGIN_PAGE, side_effect=fake.mock)
     aioclient_mock.post(MEMBER_PAGE, side_effect=fake.mock)
+    aioclient_mock.post(NOTICE_PAGE, side_effect=fake.mock)
     return fake
 
 
